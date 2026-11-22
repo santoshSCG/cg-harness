@@ -1,0 +1,11 @@
+{
+  "name": "cg-harness",
+  "displayName": "CG Harness",
+  "version": "0.1.0",
+  "description": "Project-agnostic agentic SDLC harness for data and AI engineering workflows with gated stages, traceability, behavioural evals, and early-warning safety hooks.",
+  "suggestedPrompts": [
+    "/cg-init to initialize this workspace with an overlay and run folder",
+    "/cg-status to check workspace health, active runs, and hook status",
+    "/cg-fix-bug to reproduce, plan, fix, and verify a defect with gates"
+  ]
+}

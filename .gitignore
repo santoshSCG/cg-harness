@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# macOS / OS
+.DS_Store
+Thumbs.db
+
+# Harness local workspace state (never commit project overlays or runs)
+.cg/
+
+# Temporary files
+*.tmp
+*.bak

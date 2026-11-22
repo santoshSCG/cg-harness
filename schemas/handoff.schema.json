@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cg-harness.local/schemas/handoff.schema.json",
+  "title": "Session Handoff",
+  "type": "object",
+  "required": ["ticket_key", "workflow", "stage", "status", "completed_steps", "next_action", "gates", "updated_at"],
+  "properties": {
+    "ticket_key": { "type": "string", "minLength": 1 },
+    "workflow": { "type": "string", "minLength": 1 },
+    "stage": { "type": "string", "minLength": 1 },
+    "active_unit_id": { "type": ["string", "null"] },
+    "status": {
+      "type": "string",
+      "enum": ["in-progress", "awaiting-gate", "blocked", "completed", "abandoned"]
+    },
+    "completed_steps": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "next_action": { "type": "string", "minLength": 1 },
+    "open_blockers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gate", "decision", "who", "when", "note"],
+        "properties": {
+          "gate": { "type": "string", "minLength": 1 },
+          "decision": { "type": "string", "enum": ["approved", "rejected", "changes-requested", "pending"] },
+          "who": { "type": "string", "minLength": 1 },
+          "when": { "type": "string", "format": "date-time" },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

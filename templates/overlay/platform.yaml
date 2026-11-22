@@ -1,0 +1,33 @@
+# Project platform adapter settings (populated by /cg-init).
+# Keep this file inside .cg/overlay/ (excluded via .git/info/exclude).
+
+adapters:
+  tracker: local                 # local | github-issues | jira-mcp
+  version_control: git-gh        # git-gh | github-mcp
+  check_runner: local            # local | cloud-build | github-actions
+  eval_target: bigquery-sql      # bigquery-sql | agent-api
+  orchestration: composer        # composer | local-airflow
+  agent_platform: gemini         # gemini | none
+
+gcp:
+  dev_project_id: ""             # e.g. my-sandbox-dev-project
+  region: ""                     # e.g. europe-west2
+  agent_service_account: ""      # e.g. cg-harness-agent@<dev-project>.iam.gserviceaccount.com
+  datasets:
+    silver: ""
+    gold: ""
+    scratch: ""
+    run_record: ""
+  gcs:
+    raw_bucket: ""
+    check_results_bucket: ""
+  composer:
+    environment: ""
+    location: ""
+  limits:
+    max_query_bytes: 10737418240  # 10 GiB per query dry-run limit
+    max_run_cost_usd: 5.0
+
+git:
+  branch_prefix: "cg/"
+  pr_label: "cg-harness"

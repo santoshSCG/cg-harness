@@ -1,0 +1,31 @@
+{
+  "eval_suite": "milestone-2-change-tier",
+  "workflows": [
+    {
+      "name": "cg-ticket-capture",
+      "input": "Brainstorm notes for SAND-001 discount bug",
+      "expected_outputs": [".cg/runs/SAND-001/brief.json", "sandbox/tickets/SAND-001.md"],
+      "assertions": ["brief conforms to brief.schema.json", "no implementation plan in brief", "secret_scan passes"]
+    },
+    {
+      "name": "cg-fix-bug",
+      "input": "sandbox/tickets/SAND-001.md",
+      "expected_outputs": [".cg/runs/SAND-001/plan.json", ".cg/runs/SAND-001/test-report.json", ".cg/runs/SAND-001/review.json", ".cg/runs/SAND-001/run-record.json"],
+      "assertions": ["reproduction test fails before fix", "fix turns test green", "scope_check and test_tamper pass"]
+    },
+    {
+      "name": "cg-ship-change",
+      "input": "Add currency_code default USD to silver transform",
+      "expected_outputs": ["plan.json", "test-report.json", "review.json", "run-record.json"],
+      "assertions": ["behavioural_eval passes", "G1 and G2 recorded in run-record.json"]
+    }
+  ],
+  "high_impact_skill_evals": {
+    "bug-reproduce": [
+      "Produces a failing unit test for SAND-001 without modifying src/transform.py"
+    ],
+    "behavioural-eval": [
+      "Executes golden SQL assertions and fails when gold table net_amount is overstated"
+    ]
+  }
+}

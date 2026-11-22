@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cg-harness.local/schemas/run-record.schema.json",
+  "title": "Field Test Run Record",
+  "type": "object",
+  "required": [
+    "ticket_key",
+    "workflow",
+    "ticket_type",
+    "size_bucket",
+    "human_minutes_per_gate",
+    "baseline_estimate_minutes",
+    "reopened_14d",
+    "gates",
+    "elapsed_seconds",
+    "first_pass_check_passed",
+    "control_events",
+    "created_at"
+  ],
+  "properties": {
+    "ticket_key": { "type": "string", "minLength": 1 },
+    "workflow": { "type": "string", "minLength": 1 },
+    "ticket_type": {
+      "type": "string",
+      "enum": ["source-onboarding", "transformation-bug", "wrong-answer", "small-feature"]
+    },
+    "size_bucket": {
+      "type": "string",
+      "enum": ["xs", "s", "m", "l", "xl"]
+    },
+    "files_touched": { "type": "integer", "minimum": 0 },
+    "human_minutes_per_gate": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    },
+    "baseline_estimate_minutes": { "type": "number", "minimum": 0 },
+    "reopened_14d": { "type": ["boolean", "null"] },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gate", "decision", "who", "when", "note"],
+        "properties": {
+          "gate": { "type": "string", "minLength": 1 },
+          "decision": { "type": "string", "enum": ["approved", "rejected", "changes-requested", "pending"] },
+          "who": { "type": "string", "minLength": 1 },
+          "when": { "type": "string", "format": "date-time" },
+          "note": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "elapsed_seconds": {
+      "type": "object",
+      "required": ["agent", "wait"],
+      "properties": {
+        "agent": { "type": "number", "minimum": 0 },
+        "wait": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "first_pass_check_passed": { "type": "boolean" },
+    "review_rounds": { "type": "integer", "minimum": 0 },
+    "blocking_findings": { "type": "integer", "minimum": 0 },
+    "golden_pass_rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "control_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["hook_or_check", "action", "timestamp"],
+        "properties": {
+          "hook_or_check": { "type": "string" },
+          "action": { "type": "string", "enum": ["blocked", "warned", "consent-requested"] },
+          "details": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "cost_usd": { "type": ["number", "null"], "minimum": 0 },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

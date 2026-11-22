@@ -1,0 +1,56 @@
+# Core mapping from work unit_type -> craft and companion skills.
+# Projects can extend or override entries in .cg/overlay/skill-map.yaml.
+
+version: "1.0"
+
+unit_types:
+  sql-transform:
+    skills:
+      - medallion-layering
+      - incremental-load
+      - cg-transform-rules
+      - bigquery-optimization
+      - edge-case-review
+      - ponytail
+  data-ingestion:
+    skills:
+      - source-profiling
+      - data-contract
+      - dq-rules
+      - google-cloud-storage-basics
+      - bigquery-data-transfer-service
+      - synthetic-test-data
+  orchestration-dag:
+    skills:
+      - orchestration-dag
+      - cg-dag-rules
+      - gcp-managed-airflow-dag-authoring
+      - gcp-pipeline-orchestration
+  agent-scaffold:
+    skills:
+      - agent-scaffold
+      - agent-ready-data
+      - curate-context
+      - golden-question-authoring
+  data-quality:
+    skills:
+      - dq-rules
+      - reconciliation
+      - behavioural-eval
+      - synthetic-test-data
+  bug-fix:
+    skills:
+      - bug-reproduce
+      - test-generate
+      - edge-case-review
+      - ponytail
+  test-and-eval:
+    skills:
+      - test-generate
+      - synthetic-test-data
+      - behavioural-eval
+      - golden-question-authoring
+  docs-and-metadata:
+    skills:
+      - curate-context
+      - agent-ready-data

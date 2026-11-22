@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cg-harness.local/schemas/spec.schema.json",
+  "title": "Build Specification",
+  "type": "object",
+  "required": ["ticket_key", "summary", "data_contract", "layer_rules", "requirements", "golden_questions", "created_at"],
+  "properties": {
+    "ticket_key": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "data_contract": {
+      "type": "object",
+      "required": ["source_format", "freshness_sla", "expected_volume"],
+      "properties": {
+        "source_format": { "type": "string" },
+        "freshness_sla": { "type": "string" },
+        "expected_volume": { "type": "string" },
+        "schema_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type", "nullable"],
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "type": "string" },
+              "nullable": { "type": "boolean" },
+              "description": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "layer_rules": {
+      "type": "object",
+      "required": ["raw", "silver", "gold"],
+      "properties": {
+        "raw": { "type": "string" },
+        "silver": { "type": "string" },
+        "gold": { "type": "string" }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "acceptance_criterion", "verification_method"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^R-[0-9]{2,}$" },
+          "description": { "type": "string", "minLength": 1 },
+          "acceptance_criterion": { "type": "string", "minLength": 1 },
+          "verification_method": {
+            "type": "string",
+            "enum": ["unit-test", "sql-assertion", "golden-question", "dag-validation", "manual-review"]
+          }
+        }
+      }
+    },
+    "golden_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "question", "expected_facts"],
+        "properties": {
+          "id": { "type": "string" },
+          "question": { "type": "string" },
+          "expected_facts": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

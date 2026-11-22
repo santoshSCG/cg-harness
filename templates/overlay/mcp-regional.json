@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "dak-composer": {
+      "serverUrl": "https://composer.<REGION>.rep.googleapis.com/mcp"
+    },
+    "dak-dataform": {
+      "serverUrl": "https://dataform.<REGION>.rep.googleapis.com/mcp"
+    }
+  }
+}

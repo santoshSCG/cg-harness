@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cg-harness.local/schemas/review.schema.json",
+  "title": "Code Review Report",
+  "type": "object",
+  "required": ["ticket_key", "approved", "findings", "created_at"],
+  "properties": {
+    "ticket_key": { "type": "string", "minLength": 1 },
+    "approved": { "type": "boolean" },
+    "reviewer_profile": { "type": "string", "default": "reviewer" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "file", "message"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["blocking", "warning", "suggestion"] },
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 1 },
+          "message": { "type": "string", "minLength": 1 },
+          "requirement_id": { "type": "string", "pattern": "^R-[0-9]{2,}$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

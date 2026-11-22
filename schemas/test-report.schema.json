@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cg-harness.local/schemas/test-report.schema.json",
+  "title": "Test and Check Report",
+  "type": "object",
+  "required": ["ticket_key", "runner", "passed", "checks", "created_at"],
+  "properties": {
+    "ticket_key": { "type": "string", "minLength": 1 },
+    "runner": { "type": "string", "enum": ["local", "cloud-build", "github-actions"] },
+    "passed": { "type": "boolean" },
+    "build_id": { "type": "string" },
+    "result_uri": { "type": "string" },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "status"],
+        "properties": {
+          "name": { "type": "string" },
+          "status": { "type": "string", "enum": ["pass", "fail", "skipped"] },
+          "details": { "type": "string" },
+          "duration_seconds": { "type": "number", "minimum": 0 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,27 @@
+name: cg-harness CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests (schemas, Tier 1 & 2 hooks, checkers, traceability)
+        run: python3 -m unittest discover -s tests -v
+      - name: Validate sandbox transform and DAG locally
+        run: |
+          python3 -c "import sys; sys.path.insert(0, 'sandbox/tests'); import test_transform; test_transform.test_deduplication_and_region_normalization()"
+          python3 sandbox/dags/sandbox_orders_dag.py
+      - name: Validate Antigravity plugin (if agy is installed)
+        run: |
+          if command -v agy >/dev/null 2>&1; then
+            agy plugin validate . --strict
+          else
+            echo "agy CLI not present on hosted runner; enforced via scripts/pre-commit.sh locally."
+          fi

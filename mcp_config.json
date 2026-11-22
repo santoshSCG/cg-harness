@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "dak-bigquery": {
+      "serverUrl": "https://bigquery.googleapis.com/mcp"
+    },
+    "dak-gcs": {
+      "serverUrl": "https://storage.googleapis.com/storage/mcp"
+    },
+    "dak-kc": {
+      "serverUrl": "https://dataplex.googleapis.com/mcp"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cg-harness.local/schemas/brief.schema.json",
+  "title": "Ticket Brief",
+  "type": "object",
+  "required": ["ticket_key", "title", "ticket_type", "problem", "agreed_direction", "constraints", "open_questions", "created_at"],
+  "properties": {
+    "ticket_key": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "ticket_type": {
+      "type": "string",
+      "enum": ["source-onboarding", "transformation-bug", "wrong-answer", "small-feature"]
+    },
+    "problem": { "type": "string", "minLength": 1 },
+    "agreed_direction": { "type": "string", "minLength": 1 },
+    "constraints": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

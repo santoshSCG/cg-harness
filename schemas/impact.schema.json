@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cg-harness.local/schemas/impact.schema.json",
+  "title": "Impact Analysis",
+  "type": "object",
+  "required": ["ticket_key", "changed_files", "downstream_tables", "affected_assertions", "risk_level", "created_at"],
+  "properties": {
+    "ticket_key": { "type": "string", "minLength": 1 },
+    "changed_files": { "type": "array", "items": { "type": "string" } },
+    "downstream_tables": { "type": "array", "items": { "type": "string" } },
+    "affected_assertions": { "type": "array", "items": { "type": "string" } },
+    "risk_level": { "type": "string", "enum": ["low", "medium", "high"] },
+    "notes": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

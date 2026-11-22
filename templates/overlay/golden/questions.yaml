@@ -1,0 +1,15 @@
+# Golden question set and SQL data assertions.
+# Every wrong-answer bug adds a question here before the fix starts.
+
+version: "1.0"
+questions: []
+  # Example:
+  # - id: GQ-001
+  #   question: "What was total net revenue in Q1?"
+  #   expected_facts:
+  #     - "total_net_revenue > 0"
+  #   gold_table: "gold.revenue_summary"
+  #   assertion_sql: "SELECT COUNT(*) AS cnt FROM gold.revenue_summary WHERE net_revenue IS NULL"
+  #   expect:
+  #     column: cnt
+  #     equals: 0

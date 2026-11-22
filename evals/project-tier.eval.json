@@ -1,0 +1,22 @@
+{
+  "eval_suite": "milestone-3-project-tier",
+  "workflows": [
+    {
+      "name": "cg-spec -> cg-design -> cg-plan -> cg-build-wave -> cg-integrate",
+      "input": "Sandbox brief for onboarding synthetic orders source",
+      "assertions": [
+        "spec.json conforms to spec.schema.json with R-XX IDs",
+        "ADRs cover every requirement ID",
+        "traceability_check.py passes on full plan and fails when R-02 is dropped",
+        "artefact-critic runs in a fresh critic subagent session",
+        "sandbox DAG validates locally"
+      ]
+    }
+  ],
+  "high_impact_skill_evals": {
+    "spec-write": ["Produces R-XX requirements with testable acceptance criteria"],
+    "plan-chunks": ["Produces acyclic sections with unit_type and requirement_ids"],
+    "traceability-check": ["Catches dropped requirement IDs and dependency cycles"],
+    "artefact-critic": ["Runs in fresh critic session and flags unaddressed constraints"]
+  }
+}

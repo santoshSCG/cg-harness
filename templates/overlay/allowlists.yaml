@@ -1,0 +1,16 @@
+# Allowlists enforced by Tier 1 hooks (prod-guard, git-guard, destructive-guard).
+# Populated by /cg-init; never commit to customer repo.
+
+gcp_projects: []
+bigquery_datasets: []
+gcs_buckets: []
+composer_environments: []
+
+protected_branches:
+  - main
+  - master
+  - production
+  - release
+
+allowed_branch_prefixes:
+  - "cg/"

@@ -1,0 +1,45 @@
+=== cg-harness Test & Validation Log (2026-11-22T11:14:48Z) ===
+
+--- Unit Tests (schemas, Tier 1 & 2 hooks, checkers, traceability) ---
+test_behavioural_eval_sqlite_mode (test_checkers.TestCheckers.test_behavioural_eval_sqlite_mode) ... ok
+test_scope_check_catches_out_of_scope_edit (test_checkers.TestCheckers.test_scope_check_catches_out_of_scope_edit) ... ok
+test_secret_scan_catches_leaked_token (test_checkers.TestCheckers.test_secret_scan_catches_leaked_token) ... ok
+test_test_tamper_catches_planted_skip_and_removed_assertion (test_checkers.TestCheckers.test_test_tamper_catches_planted_skip_and_removed_assertion) ... ok
+test_all_schemas_exist_and_parse (test_schemas.TestSchemasAndSkillMap.test_all_schemas_exist_and_parse) ... ok
+test_handoff_and_run_record_require_gates (test_schemas.TestSchemasAndSkillMap.test_handoff_and_run_record_require_gates) ... ok
+test_plan_schema_requires_unit_type_and_requirement_ids (test_schemas.TestSchemasAndSkillMap.test_plan_schema_requires_unit_type_and_requirement_ids) ... ok
+test_run_record_has_field_test_metrics (test_schemas.TestSchemasAndSkillMap.test_run_record_has_field_test_metrics) ... ok
+test_skill_map_covers_plan_unit_types (test_schemas.TestSchemasAndSkillMap.test_skill_map_covers_plan_unit_types) ... ok
+test_destructive_guard (test_tier1_hooks.TestTier1Hooks.test_destructive_guard) ... ok
+test_env_check_blocks_without_do_not_track_and_passes_with_it (test_tier1_hooks.TestTier1Hooks.test_env_check_blocks_without_do_not_track_and_passes_with_it) ... ok
+test_git_guard (test_tier1_hooks.TestTier1Hooks.test_git_guard) ... ok
+test_prod_guard (test_tier1_hooks.TestTier1Hooks.test_prod_guard) ... ok
+test_run_log (test_tier1_hooks.TestTier1Hooks.test_run_log) ... ok
+test_run_resume_and_handoff_check_lifecycle (test_tier1_hooks.TestTier1Hooks.test_run_resume_and_handoff_check_lifecycle) ... ok
+test_scope_guard (test_tier1_hooks.TestTier1Hooks.test_scope_guard) ... ok
+test_secret_guard (test_tier1_hooks.TestTier1Hooks.test_secret_guard) ... ok
+test_test_guard (test_tier1_hooks.TestTier1Hooks.test_test_guard) ... ok
+test_context_budget (test_tier2_hooks.TestTier2Hooks.test_context_budget) ... ok
+test_cost_guard (test_tier2_hooks.TestTier2Hooks.test_cost_guard) ... ok
+test_label_inject (test_tier2_hooks.TestTier2Hooks.test_label_inject) ... ok
+test_untrusted_output (test_tier2_hooks.TestTier2Hooks.test_untrusted_output) ... ok
+test_catches_deliberately_dropped_requirement (test_traceability_check.TestTraceabilityCheck.test_catches_deliberately_dropped_requirement) ... ok
+test_catches_dependency_cycle (test_traceability_check.TestTraceabilityCheck.test_catches_dependency_cycle) ... ok
+test_passes_when_all_requirements_mapped (test_traceability_check.TestTraceabilityCheck.test_passes_when_all_requirements_mapped) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 3.118s
+
+OK
+
+--- Sandbox Transform & DAG Validation ---
+sandbox transform test: OK
+DAG 'sandbox_orders_medallion_daily' validated locally (4 tasks).
+
+--- Antigravity Plugin Validation ---
+  [32m[ok][0m    .
+          [32m✔[0m skills      : 69 processed
+          [32m✔[0m agents      : 4 processed
+          - commands    : skipped (not found)
+          [32m✔[0m mcpServers  : 3 processed
+          [32m✔[0m hooks       : 1 processed
