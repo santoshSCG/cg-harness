@@ -1,4 +1,4 @@
-"""Shared helpers for cg-harness Tier 1 hooks (stdlib-only for zero-dep reliability)."""
+"""Shared helpers for cg-harness hooks (stdlib-only; supports Antigravity protojson contract)."""
 
 from __future__ import annotations
 
@@ -9,22 +9,86 @@ import sys
 from pathlib import Path
 from typing import Any
 
+_IS_ANTIGRAVITY = False
+_AGY_EVENT = ""
+
+
+def normalize_hook_payload(raw: dict[str, Any]) -> dict[str, Any]:
+    """Normalize Antigravity toolCall/args, nested tool_input, and flat test payloads into one shape."""
+    global _IS_ANTIGRAVITY, _AGY_EVENT
+    data = dict(raw)
+
+    if "conversationId" in data or "toolCall" in data or "workspacePaths" in data:
+        _IS_ANTIGRAVITY = True
+        if data.get("hookEventName"):
+            _AGY_EVENT = str(data["hookEventName"])
+        elif "toolCall" in data:
+            _AGY_EVENT = "PreToolUse"
+        elif "terminationReason" in data:
+            _AGY_EVENT = "Stop"
+        else:
+            _AGY_EVENT = "SessionStart"
+
+    tool_call = data.get("toolCall")
+    if isinstance(tool_call, dict):
+        if not data.get("tool_name") and tool_call.get("name"):
+            data["tool_name"] = tool_call["name"]
+        args = tool_call.get("args")
+        if isinstance(args, dict) and not data.get("tool_input"):
+            data["tool_input"] = args
+
+    ws_paths = data.get("workspacePaths")
+    if isinstance(ws_paths, list) and ws_paths and not data.get("workspace_root"):
+        data["workspace_root"] = ws_paths[0]
+
+    tool_input = data.get("tool_input")
+    if isinstance(tool_input, dict):
+        for key in ("command", "CommandLine"):
+            if not data.get("command") and tool_input.get(key):
+                data["command"] = tool_input[key]
+                break
+        for key in ("sql", "query", "Query"):
+            if not data.get("sql") and tool_input.get(key):
+                data["sql"] = tool_input[key]
+                break
+        for key in ("target_file", "file_path", "path", "Path", "TargetFile"):
+            if not data.get("target_file") and tool_input.get(key):
+                data["target_file"] = tool_input[key]
+                break
+        for key in ("new_content", "content", "Content", "CodeContent", "Replacement", "ReplacementContent"):
+            if not data.get("new_content") and tool_input.get(key):
+                data["new_content"] = tool_input[key]
+                break
+        for key in ("old_content", "Target", "TargetContent"):
+            if not data.get("old_content") and tool_input.get(key):
+                data["old_content"] = tool_input[key]
+                break
+
+    if not data.get("target_file") and data.get("file_path"):
+        data["target_file"] = data["file_path"]
+    if not data.get("target_file") and data.get("path"):
+        data["target_file"] = data["path"]
+    return data
+
 
 def read_hook_input() -> dict[str, Any]:
-    """Read JSON hook event payload from stdin, returning {} on empty input."""
+    """Read JSON hook event payload from stdin and normalize into one internal shape."""
     raw = sys.stdin.read().strip()
     if not raw:
         return {}
     try:
-        return json.loads(raw)
+        parsed = json.loads(raw)
+        return normalize_hook_payload(parsed) if isinstance(parsed, dict) else {"raw": parsed}
     except json.JSONDecodeError:
         return {"raw": raw}
 
 
 def get_workspace_root(payload: dict[str, Any] | None = None) -> Path:
-    """Resolve workspace root from payload, CG_WORKSPACE env var, or cwd."""
-    if payload and payload.get("workspace_root"):
-        return Path(payload["workspace_root"]).resolve()
+    """Resolve workspace root from payload (workspace_root/workspacePaths/cwd), CG_WORKSPACE, or os.getcwd()."""
+    if payload:
+        for key in ("workspace_root", "cwd"):
+            if payload.get(key):
+                return Path(payload[key]).resolve()
     env_ws = os.environ.get("CG_WORKSPACE")
     if env_ws:
         return Path(env_ws).resolve()
@@ -61,6 +125,9 @@ def _parse_simple_yaml(text: str) -> dict[str, Any]:
                 result[k] = []
             elif v == "{}":
                 result[k] = {}
+            elif v.startswith("[") and v.endswith("]"):
+                inner = v[1:-1].strip()
+                result[k] = [x.strip().strip('"').strip("'") for x in inner.split(",") if x.strip()] if inner else []
             elif v:
                 result[k] = v.strip('"').strip("'")
             else:
@@ -96,6 +163,12 @@ def get_active_run_dir(ws: Path, payload: dict[str, Any] | None = None) -> Path 
 
 
 def emit_allow(message: str = "", extra: dict[str, Any] | None = None) -> int:
+    if _IS_ANTIGRAVITY:
+        if _AGY_EVENT == "PreToolUse":
+            print(json.dumps({"decision": "allow"}))
+        else:
+            print("{}")
+        return 0
     out: dict[str, Any] = {"decision": "allow"}
     if message:
         out["message"] = message
@@ -106,10 +179,21 @@ def emit_allow(message: str = "", extra: dict[str, Any] | None = None) -> int:
 
 
 def emit_block(reason: str, hook: str) -> int:
+    if _IS_ANTIGRAVITY:
+        if _AGY_EVENT == "PreToolUse":
+            print(json.dumps({"decision": "deny", "reason": f"[{hook}] {reason}"}))
+        elif _AGY_EVENT == "Stop":
+            print(json.dumps({"decision": "continue", "reason": f"[{hook}] {reason}"}))
+        else:
+            print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": f"[{hook}] {reason}"}}]}))
+        return 0
     print(json.dumps({"decision": "block", "hook": hook, "reason": reason}))
     return 2
 
 
 def emit_ask(reason: str, hook: str) -> int:
+    if _IS_ANTIGRAVITY:
+        print(json.dumps({"decision": "ask", "reason": f"[{hook}] {reason}"}))
+        return 0
     print(json.dumps({"decision": "ask", "hook": hook, "reason": reason}))
     return 2

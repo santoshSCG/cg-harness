@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Before-tool hook: blocks force pushes and pushes to protected or non-cg/ branches."""
+"""Before-tool hook: blocks bare pushes, force pushes (flags or +refspec), and pushes to protected or non-cg/ branches."""
 
 from __future__ import annotations
 
@@ -31,11 +31,17 @@ def check(payload: dict) -> tuple[bool, str]:
         return True, ""
 
     positional = [t for t in tokens[push_idx + 1 :] if not t.startswith("-")]
-    branch = positional[-1].split(":")[-1] if len(positional) >= 2 else (positional[0] if len(positional) == 1 else "")
+    if len(positional) < 2:
+        return False, "Bare 'git push' without explicit remote and cg/ branch is blocked by git-guard."
 
+    refspec = positional[-1]
+    if refspec.startswith("+"):
+        return False, f"Force push via refspec '{refspec}' is blocked by git-guard."
+
+    branch = refspec.split(":")[-1].removeprefix("refs/heads/")
     if branch in protected:
         return False, f"Pushing directly to protected branch '{branch}' is blocked."
-    if branch and prefixes and not any(branch.startswith(p) for p in prefixes):
+    if prefixes and not any(branch.startswith(p) for p in prefixes):
         return False, f"Branch '{branch}' must start with one of {prefixes}."
 
     return True, ""

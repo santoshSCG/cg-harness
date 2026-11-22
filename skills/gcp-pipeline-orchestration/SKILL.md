@@ -1,11 +1,6 @@
 ---
 name: gcp-pipeline-orchestration
-description: Vendored Google Data Agent Kit skill (gcp-pipeline-orchestration); load only when pinned by a cg-harness stage.
-  definitions for Google Cloud Composer to initialize orchestration pipeline or update
-  the orchestration definition for orchestration of various data pipelines, like dbt
-  pipelines, notebooks, Spark jobs, Dataform, Python scripts, Vertex AI custom jobs,
-  Machine Learning training, Apache Airflow operators, or inline BigQuery SQL queries.
-  This skill also helps deploy and trigger orchestration pipelines.
+description: "Vendored Google Data Agent Kit skill (gcp-pipeline-orchestration); load only when pinned by a cg-harness stage."
 license: Apache-2.0
 metadata:
   version: v7

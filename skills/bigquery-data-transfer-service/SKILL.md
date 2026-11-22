@@ -1,10 +1,6 @@
 ---
 name: bigquery-data-transfer-service
-description: Vendored Google Data Agent Kit skill (bigquery-data-transfer-service); load only when pinned by a cg-harness stage.
-  Use this to identify existing ingestion pipelines and extract datasource or transfer
-  config metadata for data pipelines. Use when a user asks for ingestion scenarios
-  while building or managing data pipelines or when a user asks to "ingest" or "add"
-  data that may already be managed by a DTS transfer.
+description: "Vendored Google Data Agent Kit skill (bigquery-data-transfer-service); load only when pinned by a cg-harness stage."
 license: Apache-2.0
 metadata:
   version: v2

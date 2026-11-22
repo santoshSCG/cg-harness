@@ -1,6 +1,6 @@
 ---
 name: gcp-managed-airflow-migrations
-description: Vendored Google Data Agent Kit skill (gcp-managed-airflow-migrations); load only when pinned by a cg-harness stage.
+description: "Vendored Google Data Agent Kit skill (gcp-managed-airflow-migrations); load only when pinned by a cg-harness stage."
 license: Apache-2.0
 metadata:
   version: v2

@@ -1,10 +1,6 @@
 ---
 name: dataform-bigquery
-description: Vendored Google Data Agent Kit skill (dataform-bigquery); load only when pinned by a cg-harness stage.
-  code for BigQuery ELT. Use this when creating or modifying Dataform pipelines, actions,
-  or source declarations, when Dataform, SQLX, or BigQuery are mentioned in a transformation,
-  when data needs to be ingested from GCS into BigQuery via Dataform, or when setting
-  up a new Dataform project or configuring workflow_settings.yaml.
+description: "Vendored Google Data Agent Kit skill (dataform-bigquery); load only when pinned by a cg-harness stage."
 license: Apache-2.0
 metadata:
   version: v9

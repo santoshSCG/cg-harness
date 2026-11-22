@@ -1,7 +1,6 @@
 ---
 name: enforcing-resource-attribution
-description: Vendored Google Data Agent Kit skill (enforcing-resource-attribution); load only when pinned by a cg-harness stage.
-  Enforces resource attribution for CLI commands. Use this skill whenever you are running `bq` or `gcloud` commands via `run_command`. It ensures mandatory labeling for supported `bq` operations while avoiding invalid flags on read-only commands.
+description: "Vendored Google Data Agent Kit skill (enforcing-resource-attribution); load only when pinned by a cg-harness stage."
 license: Apache-2.0
 metadata:
   version: v7

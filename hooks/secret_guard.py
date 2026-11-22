@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Before-tool hook: blocks writing tokens, private keys, or credentials into files or commands."""
+"""Before-tool hook: blocks writing tokens, OAuth tokens, SA keys, or credentials into files or commands."""
 
 from __future__ import annotations
 
@@ -14,6 +14,8 @@ SECRET_PATTERNS = [
     (re.compile(r"ghp_[A-Za-z0-9]{36}"), "GitHub classic PAT"),
     (re.compile(r"github_pat_[A-Za-z0-9_]{20,}"), "GitHub fine-grained PAT"),
     (re.compile(r"AIza[0-9A-Za-z\-_]{35}"), "Google API key"),
+    (re.compile(r"ya29\.[0-9A-Za-z\-_]{20,}"), "Google OAuth access token"),
+    (re.compile(r'"type"\s*:\s*"service_account"'), "GCP service account key JSON"),
     (re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"), "Private key block"),
     (re.compile(r"AKIA[0-9A-Z]{16}"), "AWS access key"),
 ]

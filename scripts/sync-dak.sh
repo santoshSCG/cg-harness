@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync pinned Google Data Agent Kit (DAK) v1.3.0 skills into cg-harness.
+# Sync pinned Google Data Agent Kit (DAK) 1.3.0 skills into cg-harness.
 # Rule: extend, never edit upstream skill bodies. Excludes hooks.json and telemetry.
 set -euo pipefail
 
@@ -10,7 +10,7 @@ UPSTREAM_DIR="${REPO_ROOT}/vendor/dak/upstream"
 PATCHES_DIR="${REPO_ROOT}/vendor/dak/patches"
 SKILLS_DIR="${REPO_ROOT}/skills"
 
-# Batch 1 (Milestone 2) + Batch 2 (Milestone 3) — all 18 vendored DAK skills
+# All 18 vendored DAK skills
 SKILLS=(
   "discover-assets"
   "bigquery-optimization"
@@ -44,7 +44,6 @@ if [[ -f "${TMP_DIR}/dak/LICENSE" ]]; then
 fi
 
 for skill in "${SKILLS[@]}"; do
-  # Locate skill directory inside DAK repo (supports skills/<name> or plugins/*/skills/<name>)
   src="$(find "${TMP_DIR}/dak" -type d -name "${skill}" -path "*/skills/${skill}" | head -n 1 || true)"
   if [[ -z "${src}" || ! -f "${src}/SKILL.md" ]]; then
     echo "ERROR: DAK skill '${skill}' not found at tag ${DAK_TAG}" >&2
@@ -55,7 +54,7 @@ for skill in "${SKILLS[@]}"; do
   cp -R "${src}" "${UPSTREAM_DIR}/${skill}"
   cp -R "${src}" "${SKILLS_DIR}/${skill}"
 
-  # Neutralize description frontmatter so skill loads only when pinned by a stage
+  # Replace the ENTIRE YAML frontmatter description value (handling folded >-, |, and multi-line strings)
   python3 - "${SKILLS_DIR}/${skill}/SKILL.md" "${skill}" <<'PY'
 import re, sys
 from pathlib import Path
@@ -63,14 +62,37 @@ from pathlib import Path
 p = Path(sys.argv[1])
 name = sys.argv[2]
 text = p.read_text(encoding="utf-8")
-neutral = f"description: Vendored Google Data Agent Kit skill ({name}); load only when pinned by a cg-harness stage."
-new_text, count = re.subn(r"(?m)^description:.*$", neutral, text, count=1)
-if count == 0:
-    raise SystemExit(f"ERROR: Could not neutralize description in {p}")
-p.write_text(new_text, encoding="utf-8")
+
+m = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", text, re.DOTALL)
+if not m:
+    raise SystemExit(f"ERROR: Missing YAML frontmatter in {p}")
+
+fm_lines = m.group(1).splitlines()
+body = text[m.end():]
+neutral_line = f'description: "Vendored Google Data Agent Kit skill ({name}); load only when pinned by a cg-harness stage."'
+
+out_lines = []
+i = 0
+replaced = False
+while i < len(fm_lines):
+    line = fm_lines[i]
+    if re.match(r"^description\s*:", line):
+        out_lines.append(neutral_line)
+        replaced = True
+        i += 1
+        # Skip all indented or blank continuation lines belonging to the description block
+        while i < len(fm_lines) and (fm_lines[i].startswith((" ", "\t")) or fm_lines[i].strip() == ""):
+            i += 1
+        continue
+    out_lines.append(line)
+    i += 1
+
+if not replaced:
+    raise SystemExit(f"ERROR: No description key found in frontmatter of {p}")
+
+p.write_text("---\n" + "\n".join(out_lines) + "\n---\n" + body, encoding="utf-8")
 PY
 
-  # Apply any explicit patch file if present; fail loudly on conflict
   if [[ -f "${PATCHES_DIR}/${skill}.patch" ]]; then
     git apply --check --directory="skills/${skill}" "${PATCHES_DIR}/${skill}.patch"
     git apply --directory="skills/${skill}" "${PATCHES_DIR}/${skill}.patch"

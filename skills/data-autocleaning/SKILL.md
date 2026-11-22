@@ -1,9 +1,6 @@
 ---
 name: data-autocleaning
-description: Vendored Google Data Agent Kit skill (data-autocleaning); load only when pinned by a cg-harness stage.
-  pipelines. Processes data sourced from BigQuery or Cloud Storage (GCS), applying
-  best practices for data ingestion, movement, schema mapping, and comprehensive data
-  cleaning.
+description: "Vendored Google Data Agent Kit skill (data-autocleaning); load only when pinned by a cg-harness stage."
 license: Apache-2.0
 metadata:
   version: v2

@@ -51,7 +51,14 @@ This guide is for AI engineers maintaining and extending the `cg-harness` Antigr
 2. Update `tests/test_schemas.py` to enforce any new required fields or enums.
 3. If `plan.schema.json` `unit_type` enum changes, update `skill-map.yaml` to match (enforced by `test_skill_map_covers_plan_unit_types`).
 
-## 4. Verification & Release Checklist
+## 4. Antigravity Hook Platform Truth (Verified B4)
+
+- **IDE & CLI:** Plugin hooks **do fire in Antigravity IDE** when `hooks.json` uses the official named-hook schema (`{"cg-harness": {"SessionStart": [...], "PreToolUse": [...], "PostToolUse": [...], "Stop": [...]}}`).
+- **Paths & CWD:** Hooks execute with CWD set to the plugin root (`PLUGIN_ROOT` env var is set, not interpolated into `command`), so commands must use relative paths (`python3 ./hooks/<script>.py`).
+- **Strict protojson output:** Antigravity unmarshals hook stdout via `protojson` and rejects unknown keys. `_common.py` detects live Antigravity payloads (`conversationId` / `toolCall` / `workspacePaths`) and emits only protojson-valid fields (`{"decision": "allow"|"deny"|"ask", "reason": "..."}` for `PreToolUse`, `{}` for `PostToolUse`, `{"decision": "continue", "reason": "..."}` for `Stop`).
+- **Stop semantics:** `Stop` fires at the end of every agent turn (`terminationReason: "NO_TOOL_CALL"`), not only on window close.
+
+## 5. Verification & Release Checklist
 
 Before committing or tagging a release:
 ```bash
