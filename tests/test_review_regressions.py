@@ -499,6 +499,19 @@ class TestReviewRegressions(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(out["decision"], "allow")
 
+    # Follow-up v0.1.2: prod_guard ignores filesystem paths in cd/-C and denies calder_drinks for dataset reason
+    def test_v012_prod_guard_ignores_fs_paths_and_denies_calder_drinks_as_dataset(self) -> None:
+        ok_cmd = "cd /Users/x/capgem_projects/AI-SPOC/repo && bq query 'select 1 from pg_silver.t'"
+        code, _ = run_hook("prod_guard.py", {"workspace_root": str(self.ws), "command": ok_cmd})
+        self.assertEqual(code, 0)
+
+        bad_cmd = "cd /Users/x/capgem_projects/AI-SPOC/repo && bq query 'select 1 from calder_drinks.t'"
+        code, out = run_hook("prod_guard.py", {"workspace_root": str(self.ws), "command": bad_cmd})
+        self.assertEqual(code, 2)
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("dataset", out["reason"].lower())
+        self.assertNotIn("AI-SPOC", out["reason"])
+
 
 if __name__ == "__main__":
     unittest.main()
