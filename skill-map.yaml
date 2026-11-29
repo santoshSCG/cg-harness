@@ -1,10 +1,11 @@
-# Core mapping from work unit_type -> craft and companion skills.
+# Core mapping from work unit_type -> craft/companion skills and default_model_tier.
 # Projects can extend or override entries in .cg/overlay/skill-map.yaml.
 
 version: "1.0"
 
 unit_types:
   sql-transform:
+    default_model_tier: pro
     skills:
       - medallion-layering
       - incremental-load
@@ -13,6 +14,7 @@ unit_types:
       - edge-case-review
       - ponytail
   data-ingestion:
+    default_model_tier: flash
     skills:
       - source-profiling
       - data-contract
@@ -21,36 +23,42 @@ unit_types:
       - bigquery-data-transfer-service
       - synthetic-test-data
   orchestration-dag:
+    default_model_tier: flash
     skills:
       - orchestration-dag
       - cg-dag-rules
       - gcp-managed-airflow-dag-authoring
       - gcp-pipeline-orchestration
   agent-scaffold:
+    default_model_tier: pro
     skills:
       - agent-scaffold
       - agent-ready-data
       - curate-context
       - golden-question-authoring
   data-quality:
+    default_model_tier: flash
     skills:
       - dq-rules
       - reconciliation
       - behavioural-eval
       - synthetic-test-data
   bug-fix:
+    default_model_tier: pro
     skills:
       - bug-reproduce
       - test-generate
       - edge-case-review
       - ponytail
   test-and-eval:
+    default_model_tier: flash
     skills:
       - test-generate
       - synthetic-test-data
       - behavioural-eval
       - golden-question-authoring
   docs-and-metadata:
+    default_model_tier: flash_lite
     skills:
       - curate-context
       - agent-ready-data

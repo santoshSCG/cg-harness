@@ -6,6 +6,12 @@
     ],
     "PreToolUse": [
       {
+        "matcher": "*",
+        "hooks": [
+          { "type": "command", "command": "python3 ./hooks/context_budget.py" }
+        ]
+      },
+      {
         "matcher": "run_command|call_mcp_tool|mcp_.*",
         "hooks": [
           { "type": "command", "command": "python3 ./hooks/prod_guard.py" },

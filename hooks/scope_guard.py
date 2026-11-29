@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -42,8 +43,8 @@ def check(payload: dict) -> tuple[bool, str]:
         return True, ""
 
     plan = json.loads((run_dir / "plan.json").read_text(encoding="utf-8"))
-    active_unit_id = None
-    if (run_dir / "handoff.json").exists():
+    active_unit_id = payload.get("unit_id") or os.environ.get("CG_UNIT_ID")
+    if not active_unit_id and (run_dir / "handoff.json").exists():
         handoff = json.loads((run_dir / "handoff.json").read_text(encoding="utf-8"))
         active_unit_id = handoff.get("active_unit_id")
 

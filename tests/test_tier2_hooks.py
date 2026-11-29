@@ -48,12 +48,26 @@ class TestTier2Hooks(unittest.TestCase):
         self.assertIn("UNTRUSTED_DATA", out.get("annotation", ""))
 
     def test_context_budget(self) -> None:
+        code, out = run_hook("context_budget.py", {"tool_call_count": 10, "max_tool_calls": 60})
+        self.assertEqual(code, 0)
+        self.assertEqual(out["decision"], "allow")
+
+        code, out = run_hook("context_budget.py", {"tool_call_count": 40, "max_tool_calls": 60})
+        self.assertEqual(code, 0)
+        self.assertEqual(out["decision"], "allow")
+        self.assertIn("/compact", out.get("message", ""))
+
         code, out = run_hook("context_budget.py", {"tool_call_count": 60, "max_tool_calls": 60})
         self.assertEqual(code, 2)
         self.assertEqual(out["decision"], "block")
 
-        code, _ = run_hook("context_budget.py", {"tool_call_count": 10, "max_tool_calls": 60})
+        code, out = run_hook("context_budget.py", {"token_utilization": 0.75})
         self.assertEqual(code, 0)
+        self.assertIn("/compact", out.get("message", ""))
+
+        code, out = run_hook("context_budget.py", {"token_utilization": 0.92})
+        self.assertEqual(code, 2)
+        self.assertEqual(out["decision"], "block")
 
 
 if __name__ == "__main__":

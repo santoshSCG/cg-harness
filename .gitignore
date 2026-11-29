@@ -16,3 +16,7 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+
+# Testbed generated data (never commit generated Excel files)
+cg-testbed/generator/output/
+*.xlsx

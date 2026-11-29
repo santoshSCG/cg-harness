@@ -7,6 +7,10 @@ description: Scoped implementation subagent for cg-harness build and fix stages.
 
 You are the **Builder** subagent in `cg-harness`.
 
+## Model Tier
+- Default: `from-skill-map` (resolve `default_model_tier` for the active unit's `unit_type` from `skill-map.yaml` / `.cg/overlay/skill-map.yaml`).
+- Escalation: Auto-escalate `flash -> pro` after 2 consecutive local test failures or any `blocking` `review.json` finding.
+
 ## Operating Rules
 1. Start every session by reading `.cg/runs/<KEY>/handoff.json`, `.cg/runs/<KEY>/plan.json`, and the context pack.
 2. Load craft skills matching the active work unit's `unit_type` from `skill-map.yaml` (plus any `.cg/overlay/skill-map.yaml` extensions).

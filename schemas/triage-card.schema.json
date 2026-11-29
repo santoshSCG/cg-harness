@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cg-harness.local/schemas/triage-card.schema.json",
+  "title": "AI Triage Review Card (G2)",
+  "type": "object",
+  "required": [
+    "ticket_key",
+    "workflow",
+    "branch",
+    "ready_for_g2",
+    "blockers",
+    "requirements_covered",
+    "scope_diff",
+    "new_dependencies",
+    "trajectory_audit",
+    "check_summary",
+    "review_summary",
+    "high_risk_areas",
+    "created_at"
+  ],
+  "properties": {
+    "ticket_key": { "type": "string", "minLength": 1 },
+    "workflow": { "type": "string", "minLength": 1 },
+    "branch": { "type": "string", "minLength": 1 },
+    "ready_for_g2": { "type": "boolean" },
+    "blockers": { "type": "array", "items": { "type": "string" } },
+    "requirements_covered": { "type": "array", "items": { "type": "string" } },
+    "scope_diff": {
+      "type": "object",
+      "required": ["passed", "changed_files", "allowed_files", "violations"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "changed_files": { "type": "array", "items": { "type": "string" } },
+        "allowed_files": { "type": "array", "items": { "type": "string" } },
+        "violations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "new_dependencies": {
+      "type": "object",
+      "required": ["passed", "added", "violations"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "added": { "type": "array", "items": { "type": "string" } },
+        "violations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "trajectory_audit": {
+      "type": "object",
+      "required": ["passed", "violations"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "violations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "check_summary": {
+      "type": "object",
+      "required": ["passed", "pass_rate", "checks"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "pass_rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "checks": { "type": "array", "items": { "type": "object" } }
+      },
+      "additionalProperties": false
+    },
+    "review_summary": {
+      "type": "object",
+      "required": ["approved", "blocking", "warnings", "suggestions"],
+      "properties": {
+        "approved": { "type": "boolean" },
+        "blocking": { "type": "integer", "minimum": 0 },
+        "warnings": { "type": "integer", "minimum": 0 },
+        "suggestions": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "high_risk_areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "lines", "reason", "risk_level"],
+        "properties": {
+          "file": { "type": "string" },
+          "lines": { "type": "string" },
+          "reason": { "type": "string" },
+          "risk_level": { "type": "string", "enum": ["high", "medium", "low"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

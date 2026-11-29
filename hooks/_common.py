@@ -178,14 +178,25 @@ def emit_allow(message: str = "", extra: dict[str, Any] | None = None) -> int:
     return 0
 
 
+def is_antigravity_mode() -> bool:
+    return _IS_ANTIGRAVITY
+
+
+def get_antigravity_event() -> str:
+    return _AGY_EVENT
+
+
 def emit_block(reason: str, hook: str) -> int:
     if _IS_ANTIGRAVITY:
         if _AGY_EVENT == "PreToolUse":
             print(json.dumps({"decision": "deny", "reason": f"[{hook}] {reason}"}))
         elif _AGY_EVENT == "Stop":
             print(json.dumps({"decision": "continue", "reason": f"[{hook}] {reason}"}))
-        else:
+        elif _AGY_EVENT == "SessionStart":
             print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": f"[{hook}] {reason}"}}]}))
+        else:
+            # PostToolUse and any other event must strictly emit {} under protojson
+            print("{}")
         return 0
     print(json.dumps({"decision": "block", "hook": hook, "reason": reason}))
     return 2

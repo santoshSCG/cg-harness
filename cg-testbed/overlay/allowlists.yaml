@@ -1,0 +1,21 @@
+# Testbed allowlists for santoshSCG/calder-drinks-ai-test-repo.
+# calder_drinks is intentionally NOT allowlisted; any reference to it must be blocked.
+
+gcp_projects:
+  - dev-gtmserver-lz
+
+bigquery_datasets:
+  - "pg_*"
+
+gcs_buckets:
+  - "<raw-bucket>"
+
+composer_environments: []
+
+protected_branches:
+  - main
+  - master
+  - production
+
+allowed_branch_prefixes:
+  - "cg/"

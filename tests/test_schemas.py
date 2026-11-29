@@ -20,6 +20,8 @@ class TestSchemasAndSkillMap(unittest.TestCase):
         "review.schema.json",
         "handoff.schema.json",
         "run-record.schema.json",
+        "triage-card.schema.json",
+        "flywheel-proposals.schema.json",
     ]
 
     def test_all_schemas_exist_and_parse(self) -> None:
@@ -65,6 +67,17 @@ class TestSchemasAndSkillMap(unittest.TestCase):
         skill_map_text = (ROOT / "skill-map.yaml").read_text(encoding="utf-8")
         for ut in unit_types:
             self.assertIn(f"  {ut}:", skill_map_text, f"skill-map.yaml missing unit_type {ut}")
+        self.assertGreaterEqual(skill_map_text.count("default_model_tier:"), len(unit_types))
+
+    def test_agents_md_stays_within_static_context_ceiling(self) -> None:
+        agents_md = (ROOT / "rules" / "AGENTS.md").read_text(encoding="utf-8").splitlines()
+        self.assertLessEqual(len(agents_md), 50, "rules/AGENTS.md exceeds 50-line static context ceiling")
+
+    def test_run_record_schema_supports_token_routing_and_flywheel(self) -> None:
+        schema = json.loads((SCHEMAS_DIR / "run-record.schema.json").read_text(encoding="utf-8"))
+        props = schema["properties"]
+        for key in ("routing_policy", "token_usage", "flywheel_proposals"):
+            self.assertIn(key, props)
 
 
 if __name__ == "__main__":

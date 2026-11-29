@@ -14,3 +14,7 @@ protected_branches:
 
 allowed_branch_prefixes:
   - "cg/"
+
+allowed_packages: []
+blocked_packages: []
+allow_semver_ranges: false

@@ -1,10 +1,11 @@
 # Project-specific extensions to core skill-map.yaml.
-# Entries here append to (or override) the core unit_type -> skills mapping.
+# Entries here append to (or override) the core unit_type -> skills and default_model_tier mapping.
 
 version: "1.0"
 
 unit_types: {}
   # Example:
   # sql-transform:
+  #   default_model_tier: pro
   #   append_skills:
   #     - custom-project-sql-style

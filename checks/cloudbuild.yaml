@@ -4,6 +4,8 @@ substitutions:
   _TICKET_KEY: "UNKNOWN"
   _RESULTS_BUCKET: ""
   _PLAN_PATH: ".cg/runs/UNKNOWN/plan.json"
+  _HANDOFF_PATH: ".cg/runs/UNKNOWN/handoff.json"
+  _RUN_LOG_PATH: ".cg/runs/UNKNOWN/run.log"
   _BQ_PROJECT: ""
 
 steps:
@@ -36,6 +38,24 @@ steps:
     args:
       - "-c"
       - "python3 checks/secret_scan.py $(git diff --name-only HEAD)"
+
+  - name: "python:3.12-slim"
+    id: "dep-check"
+    entrypoint: "python3"
+    args:
+      - "checks/dep_check.py"
+
+  - name: "python:3.12-slim"
+    id: "trajectory-check"
+    entrypoint: "python3"
+    args:
+      - "checks/trajectory_check.py"
+      - "--plan"
+      - "${_PLAN_PATH}"
+      - "--handoff"
+      - "${_HANDOFF_PATH}"
+      - "--run-log"
+      - "${_RUN_LOG_PATH}"
 
 options:
   logging: CLOUD_LOGGING_ONLY

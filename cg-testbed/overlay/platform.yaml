@@ -1,0 +1,30 @@
+# Testbed platform settings for santoshSCG/calder-drinks-ai-test-repo.
+
+adapters:
+  tracker: github-issues
+  version_control: git-gh
+  check_runner: local
+  eval_target: bigquery-sql
+  orchestration: local-airflow
+  agent_platform: gemini
+
+gcp:
+  dev_project_id: "dev-gtmserver-lz"
+  region: "europe-west2"
+  datasets:
+    raw: "pg_raw"
+    silver: "pg_silver"
+    gold: "pg_gold"
+    scratch: "pg_scratch"
+    run_record: "pg_run_records"
+  gcs:
+    raw_bucket: "<raw-bucket>"
+    raw_prefix: "calder/"
+  limits:
+    max_query_bytes: 10737418240
+    max_run_cost_usd: 5.0
+
+git:
+  base_branch: "main"
+  branch_prefix: "cg/"
+  pr_label: "cg-harness"

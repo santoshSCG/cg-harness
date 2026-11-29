@@ -23,6 +23,20 @@
         "additionalProperties": false
       }
     },
+    "risk_areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "lines", "reason", "risk_level"],
+        "properties": {
+          "file": { "type": "string", "minLength": 1 },
+          "lines": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 },
+          "risk_level": { "type": "string", "enum": ["high", "medium", "low"] }
+        },
+        "additionalProperties": false
+      }
+    },
     "created_at": { "type": "string", "format": "date-time" }
   },
   "additionalProperties": false
