@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Before-tool hook: blocks bare pushes, force pushes (flags or +refspec), and pushes to protected or non-cg/ branches."""
+"""Before-tool hook: blocks bare pushes, force pushes, protected/non-cg/ pushes, and self-merge/self-approve gh commands."""
 
 from __future__ import annotations
 
@@ -10,9 +10,28 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import emit_allow, emit_block, get_workspace_root, load_allowlists, read_hook_input
 
+GH_PR_MERGE_RE = re.compile(r"\bgh\s+pr\s+merge\b")
+GH_PR_REVIEW_RE = re.compile(r"\bgh\s+pr\s+review\b")
+GH_APPROVE_FLAG_RE = re.compile(r"(?:\s--approve\b|\s-a\b)")
+GH_API_RE = re.compile(r"\bgh\s+api\b")
+GH_API_MERGE_RE = re.compile(r"(?:/pulls/\d+/merge\b|\bmergePullRequest\b)", re.IGNORECASE)
+GH_API_APPROVE_RE = re.compile(
+    r"(?:/pulls/\d+/reviews\b.*\bAPPROVE\b|\bAPPROVE\b.*/pulls/\d+/reviews\b|\baddPullRequestReview\b.*\bAPPROVE\b)",
+    re.IGNORECASE,
+)
+
 
 def check(payload: dict) -> tuple[bool, str]:
     cmd = str(payload.get("command") or "")
+
+    # Gate 2 integrity: block agent self-merge or self-approval via gh CLI.
+    if GH_PR_MERGE_RE.search(cmd):
+        return False, "Self-merging PRs via 'gh pr merge' is blocked by git-guard (Gate 2 requires human review/merge)."
+    if GH_PR_REVIEW_RE.search(cmd) and GH_APPROVE_FLAG_RE.search(cmd):
+        return False, "Self-approving PRs via 'gh pr review --approve' is blocked by git-guard (Gate 2 requires a different human reviewer)."
+    if GH_API_RE.search(cmd) and (GH_API_MERGE_RE.search(cmd) or GH_API_APPROVE_RE.search(cmd)):
+        return False, "Merging or approving PRs via 'gh api' is blocked by git-guard (Gate 2 requires a different human reviewer)."
+
     if "git" not in cmd or "push" not in cmd:
         return True, ""
 

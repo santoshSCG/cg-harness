@@ -46,6 +46,7 @@ def record(payload: dict) -> Path | None:
         return None
     log_path = run_dir / "run.log"
     entry: dict = {
+        "source": "hook",
         "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(),
         "tool": payload.get("tool_name") or payload.get("tool") or "unknown",
         "target_file": payload.get("target_file") or None,

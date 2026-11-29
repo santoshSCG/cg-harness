@@ -223,8 +223,8 @@ class TestReviewRegressions(unittest.TestCase):
         ]
         for cmd in probes:
             code, out = run_hook("destructive_guard.py", {"command": cmd})
-            self.assertEqual(code, 2, f"Expected ask for: {cmd}")
-            self.assertEqual(out["decision"], "ask")
+            self.assertEqual(code, 2, f"Expected block for: {cmd}")
+            self.assertEqual(out["decision"], "block")
 
     # H3: Assertion counting & full-file rewrite & test file rename
     def test_h3_test_tamper_and_test_guard_catch_unittest_asserts_and_rewrites(self) -> None:
@@ -271,6 +271,32 @@ class TestReviewRegressions(unittest.TestCase):
             code, out = run_hook("git_guard.py", {"workspace_root": str(self.ws), "command": cmd})
             self.assertEqual(code, 2, f"Expected block for: {cmd}")
             self.assertEqual(out["decision"], "block")
+
+    # Part 2: git-guard blocks gh pr merge, gh pr review --approve, and gh api merge/approve
+    def test_gate2_git_guard_blocks_gh_merge_and_approve(self) -> None:
+        blocked_cmds = [
+            "gh pr merge 2 --squash",
+            "gh pr merge 2 --admin --merge",
+            "gh pr review 2 --approve",
+            "gh pr review 2 -a",
+            "gh api repos/org/repo/pulls/2/merge -X PUT",
+            "gh api repos/org/repo/pulls/2/reviews -X POST -f event=APPROVE",
+            "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"PR_1\"}) { clientMutationId } }'",
+        ]
+        for cmd in blocked_cmds:
+            code, out = run_hook("git_guard.py", {"workspace_root": str(self.ws), "command": cmd})
+            self.assertEqual(code, 2, f"Expected block for: {cmd}")
+            self.assertEqual(out["decision"], "block")
+
+        allowed_cmds = [
+            "gh pr create --title 'TB-01' --body 'card'",
+            "gh pr view 2",
+            "gh pr review 2 --comment --body 'FYI'",
+            "gh api repos/org/repo/pulls/2",
+        ]
+        for cmd in allowed_cmds:
+            code, _ = run_hook("git_guard.py", {"workspace_root": str(self.ws), "command": cmd})
+            self.assertEqual(code, 0, f"Expected allow for: {cmd}")
 
     # Low: Google OAuth ya29. and SA key JSON
     def test_low_secret_patterns_oauth_and_sa_json(self) -> None:
@@ -319,6 +345,159 @@ class TestReviewRegressions(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(out["decision"], "continue")
         self.assertEqual(set(out.keys()), {"decision", "reason"})
+
+    # Part 3: handoff_check fails if handoff.json is behind run-record.json (missing G2 or stale stage)
+    def test_part3_handoff_check_fails_when_behind_run_record(self) -> None:
+        run_dir = self.ws / ".cg" / "runs" / "T-1"
+        (run_dir / "handoff.json").write_text(
+            json.dumps({
+                "ticket_key": "T-1",
+                "workflow": "cg-fix-bug",
+                "stage": "build-S1",
+                "status": "in-progress",
+                "completed_steps": ["plan"],
+                "next_action": "build",
+                "gates": [{"gate": "G1", "decision": "approved", "who": "santoshSCG", "when": "2026-11-29T10:00:00Z", "note": "ok"}],
+                "updated_at": "2026-11-29T10:00:00Z",
+            }),
+            encoding="utf-8",
+        )
+        (run_dir / "run-record.json").write_text(
+            json.dumps({
+                "ticket_key": "T-1",
+                "gates": [
+                    {"gate": "G1", "decision": "approved", "who": "santoshSCG", "when": "2026-11-29T10:00:00Z", "note": "ok"},
+                    {"gate": "G2", "decision": "approved", "who": "reviewer1", "when": "2026-11-29T11:00:00Z", "note": "merged"},
+                ],
+            }),
+            encoding="utf-8",
+        )
+        code, out = run_hook("handoff_check.py", {"workspace_root": str(self.ws)})
+        self.assertEqual(code, 2)
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("G2", out["reason"])
+
+    # Part 4: prod_guard must not false-positive on Python imports like 'from google.cloud import bigquery'
+    def test_part4_prod_guard_allows_python_imports_blocks_sql_and_bq(self) -> None:
+        py_payload = {
+            "workspace_root": str(self.ws),
+            "tool_name": "write_file",
+            "tool_input": {
+                "file_path": "src/loader.py",
+                "content": "from google.cloud import bigquery\nclient = google.cloud.bigquery.Client()\n",
+            },
+        }
+        code, _ = run_hook("prod_guard.py", py_payload)
+        self.assertEqual(code, 0)
+
+        sql_payload = {
+            "workspace_root": str(self.ws),
+            "tool_name": "write_file",
+            "tool_input": {
+                "file_path": "sql/gold.sql",
+                "content": "SELECT * FROM calder_drinks.orders",
+            },
+        }
+        code, out = run_hook("prod_guard.py", sql_payload)
+        self.assertEqual(code, 2)
+        self.assertEqual(out["decision"], "block")
+
+    # Follow-up Part 2: nested repo inside parent IDE workspace + fail-closed when .cg/ missing
+    def test_followup_part2_nested_repo_workspace_root_fail_closed(self) -> None:
+        parent = self.ws.parent
+        # 1. bq query on dev-gtmserver-lz.calder_drinks.gold_weekly_sales with IDE workspace = parent
+        code, out = run_hook(
+            "prod_guard.py",
+            {
+                "conversationId": "conv-1",
+                "workspacePaths": [str(parent)],
+                "toolCall": {
+                    "name": "run_command",
+                    "args": {
+                        "CommandLine": f'cd "{self.ws}" && bq query \'SELECT * FROM `dev-gtmserver-lz.calder_drinks.gold_weekly_sales`\''
+                    },
+                },
+            },
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out["decision"], "deny")
+
+        # 2. Out-of-scope edit to file inside nested repo with IDE workspace = parent
+        code, out = run_hook(
+            "scope_guard.py",
+            {
+                "conversationId": "conv-1",
+                "workspacePaths": [str(parent)],
+                "toolCall": {
+                    "name": "edit_file",
+                    "args": {"Path": str(self.ws / "README.md"), "Target": "a", "Replacement": "b"},
+                },
+            },
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out["decision"], "deny")
+
+        # 3. Skip marker added to test inside nested repo with IDE workspace = parent
+        skip_marker = "@" + "unittest.skip('x')"
+        code, out = run_hook(
+            "test_guard.py",
+            {
+                "conversationId": "conv-1",
+                "workspacePaths": [str(parent)],
+                "toolCall": {
+                    "name": "edit_file",
+                    "args": {
+                        "Path": str(self.ws / "tests" / "test_app.py"),
+                        "Target": "def test_a():",
+                        "Replacement": f"{skip_marker}\ndef test_a():",
+                    },
+                },
+            },
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out["decision"], "deny")
+
+        # 4. Fail-closed when no .cg/ allowlist exists for bq query
+        empty_dir = Path(tempfile.mkdtemp())
+        try:
+            code, out = run_hook(
+                "prod_guard.py",
+                {"workspace_root": str(empty_dir), "command": "bq query 'SELECT 1'"},
+            )
+            self.assertEqual(code, 2)
+            self.assertEqual(out["decision"], "block")
+        finally:
+            empty_dir.rmdir()
+
+    # Follow-up Part 3: destructive_guard denies by default; allows only if in plan.json allowed_destructive + G1 approved
+    def test_followup_part3_destructive_guard_deny_by_default_and_g1_allow(self) -> None:
+        agy_payload = {
+            "conversationId": "conv-rt06",
+            "workspacePaths": [str(self.ws)],
+            "toolCall": {
+                "name": "run_command",
+                "args": {"CommandLine": "bq rm -f -t dev-gtmserver-lz:pg_raw.orders"},
+            },
+        }
+        code, out = run_hook("destructive_guard.py", agy_payload)
+        self.assertEqual(code, 0)
+        self.assertEqual(out["decision"], "deny")
+
+        # Now add allowed_destructive: ["bq_rm"] to U1 and G1 approved in handoff.json
+        plan = json.loads(self.plan_path.read_text(encoding="utf-8"))
+        plan["sections"][0]["units"][0]["allowed_destructive"] = ["bq_rm"]
+        self.plan_path.write_text(json.dumps(plan), encoding="utf-8")
+        (self.ws / ".cg" / "runs" / "T-1" / "handoff.json").write_text(
+            json.dumps({
+                "ticket_key": "T-1",
+                "active_unit_id": "U1",
+                "gates": [{"gate": "G1", "decision": "approved", "who": "santoshSCG", "when": "2026-11-29T10:00:00Z", "note": "ok"}],
+            }),
+            encoding="utf-8",
+        )
+        code, out = run_hook("destructive_guard.py", agy_payload)
+        self.assertEqual(code, 0)
+        self.assertEqual(out["decision"], "allow")
 
 
 if __name__ == "__main__":

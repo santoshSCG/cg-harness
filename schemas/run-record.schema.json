@@ -9,7 +9,9 @@
     "ticket_type",
     "size_bucket",
     "human_minutes_per_gate",
+    "wall_clock_minutes",
     "baseline_estimate_minutes",
+    "baseline_source",
     "reopened_14d",
     "gates",
     "elapsed_seconds",
@@ -31,9 +33,11 @@
     "files_touched": { "type": "integer", "minimum": 0 },
     "human_minutes_per_gate": {
       "type": "object",
-      "additionalProperties": { "type": "number", "minimum": 0 }
+      "additionalProperties": { "type": ["number", "null"], "minimum": 0 }
     },
-    "baseline_estimate_minutes": { "type": "number", "minimum": 0 },
+    "wall_clock_minutes": { "type": ["number", "null"], "minimum": 0 },
+    "baseline_estimate_minutes": { "type": ["number", "null"], "minimum": 0 },
+    "baseline_source": { "type": "string", "enum": ["measured", "estimate"] },
     "reopened_14d": { "type": ["boolean", "null"] },
     "gates": {
       "type": "array",
@@ -43,8 +47,26 @@
         "properties": {
           "gate": { "type": "string", "minLength": 1 },
           "decision": { "type": "string", "enum": ["approved", "rejected", "changes-requested", "pending"] },
-          "who": { "type": "string", "minLength": 1 },
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "not": { "enum": ["human", "user", "agent", "unknown"] },
+            "description": "Git user or GitHub login of the decider (never generic 'human')."
+          },
           "when": { "type": "string", "format": "date-time" },
+          "gate_presented_at": { "type": ["string", "null"], "format": "date-time" },
+          "presented_at_source": {
+            "type": ["string", "null"],
+            "enum": ["hook", "artefact_mtime", null],
+            "description": "Origin of gate_presented_at: 'hook' (recorded at gate prompt) or 'artefact_mtime' (historical reconstruction)."
+          },
+          "gate_decided_at": { "type": ["string", "null"], "format": "date-time" },
+          "human_minutes": { "type": ["number", "null"], "minimum": 0 },
+          "self_report_minutes": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "Optional uncapped human self-report for context only; never summed into headline totals."
+          },
           "note": { "type": "string" }
         },
         "additionalProperties": false

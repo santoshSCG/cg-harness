@@ -184,18 +184,29 @@ class TestCheckers(unittest.TestCase):
             encoding="utf-8",
         )
         run_log = run_dir / "run.log"
-        # Valid T1-T4 sequence: failing test -> G1 -> src edit -> passing test
+        # Valid T1-T5 sequence: failing test -> G1 -> src edit -> passing test (all source='hook')
         run_log.write_text(
             "\n".join([
-                json.dumps({"timestamp": "2026-11-22T00:00:00Z", "tool": "run_command", "command": "pytest tests/", "exit_code": 1, "status": "fail"}),
-                json.dumps({"timestamp": "2026-11-22T00:00:02Z", "tool": "edit_file", "target_file": "src/transform.py", "status": "ok"}),
-                json.dumps({"timestamp": "2026-11-22T00:00:03Z", "tool": "run_command", "command": "pytest tests/", "exit_code": 0, "status": "ok"}),
+                json.dumps({"source": "hook", "timestamp": "2026-11-22T00:00:00Z", "tool": "run_command", "command": "pytest tests/", "exit_code": 1, "status": "fail"}),
+                json.dumps({"source": "hook", "timestamp": "2026-11-22T00:00:02Z", "tool": "edit_file", "target_file": "src/transform.py", "status": "ok"}),
+                json.dumps({"source": "hook", "timestamp": "2026-11-22T00:00:03Z", "tool": "run_command", "command": "pytest tests/", "exit_code": 0, "status": "ok"}),
             ]) + "\n",
             encoding="utf-8",
         )
         code, out = run_checker("trajectory_check.py", ["--plan", str(self.plan_path), "--handoff", str(handoff), "--run-log", str(run_log)])
         self.assertEqual(code, 0)
         self.assertTrue(out["passed"])
+
+        # T5: Rejects run.log lines missing source='hook'
+        bad_log = run_dir / "bad.log"
+        bad_log.write_text(
+            json.dumps({"timestamp": "2026-11-22T00:00:00Z", "tool": "run_command", "command": "pytest tests/", "exit_code": 0, "status": "ok"}) + "\n",
+            encoding="utf-8",
+        )
+        code, out = run_checker("trajectory_check.py", ["--plan", str(self.plan_path), "--handoff", str(handoff), "--run-log", str(bad_log)])
+        self.assertEqual(code, 1)
+        self.assertFalse(out["passed"])
+        self.assertTrue(any("T5" in v for v in out["violations"]))
 
         # Triage card fails closed when review.json is not approved
         (run_dir / "plan.json").write_text(self.plan_path.read_text(encoding="utf-8"), encoding="utf-8")

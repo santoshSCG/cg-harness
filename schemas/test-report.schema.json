@@ -10,6 +10,16 @@
     "passed": { "type": "boolean" },
     "build_id": { "type": "string" },
     "result_uri": { "type": "string" },
+    "actions_run_url": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "description": "GitHub Actions workflow run URL when executed in CI."
+    },
+    "actions_conclusion": {
+      "type": ["string", "null"],
+      "enum": ["success", "failure", "cancelled", "timed_out", "skipped", "neutral", null],
+      "description": "Verbatim GitHub Actions conclusion; when present, passed must match actions_conclusion == 'success'."
+    },
     "checks": {
       "type": "array",
       "minItems": 1,

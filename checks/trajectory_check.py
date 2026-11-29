@@ -67,6 +67,13 @@ def audit_trajectory(plan: dict[str, Any], handoff: dict[str, Any], entries: lis
     if not entries:
         violations.append("T4 (empty trajectory): run.log contains no tool entries.")
 
+    # T5: Hook-only provenance — reject any line not written by the run_log hook
+    non_hook_lines = [i + 1 for i, e in enumerate(entries) if e.get("source") != "hook"]
+    if non_hook_lines:
+        violations.append(
+            f"T5 (untrusted run.log provenance): line(s) {non_hook_lines} lack source='hook' (run.log must be written only by the PostToolUse hook)."
+        )
+
     return violations
 
 

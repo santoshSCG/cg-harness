@@ -54,10 +54,15 @@ class TestSchemasAndSkillMap(unittest.TestCase):
             "ticket_type",
             "size_bucket",
             "human_minutes_per_gate",
+            "wall_clock_minutes",
             "baseline_estimate_minutes",
+            "baseline_source",
             "reopened_14d",
         ):
             self.assertIn(field, req, f"run-record.schema.json missing required field {field}")
+        gate_props = schema["properties"]["gates"]["items"]["properties"]
+        for gfield in ("gate_presented_at", "presented_at_source", "gate_decided_at", "human_minutes", "self_report_minutes"):
+            self.assertIn(gfield, gate_props)
 
     def test_skill_map_covers_plan_unit_types(self) -> None:
         plan_schema = json.loads((SCHEMAS_DIR / "plan.schema.json").read_text(encoding="utf-8"))

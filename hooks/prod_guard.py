@@ -47,6 +47,24 @@ def _extract_text(payload: dict) -> str:
     return " ".join(p for p in parts if p)
 
 
+def _is_sql_or_bq_context(payload: dict) -> bool:
+    cmd = str(payload.get("command") or "")
+    if re.search(r"\bbq\b", cmd):
+        return True
+    if payload.get("sql"):
+        return True
+    tool_name = str(payload.get("tool_name") or payload.get("tool") or "").lower()
+    if "bigquery" in tool_name or "execute_sql" in tool_name:
+        return True
+    target = str(payload.get("target_file") or "")
+    if target.lower().endswith(".sql"):
+        return True
+    tool_input = payload.get("tool_input")
+    if isinstance(tool_input, dict) and tool_input.get("sql"):
+        return True
+    return False
+
+
 def check(payload: dict) -> tuple[bool, str]:
     ws = get_workspace_root(payload)
     allowlists = load_allowlists(ws)
@@ -72,6 +90,14 @@ def check(payload: dict) -> tuple[bool, str]:
             return False, f"GCS bucket '{bucket}' is not in .cg/overlay/allowlists.yaml"
         if not allowed_buckets and ("prod" in bucket.lower() or "prd" in bucket.lower()):
             return False, f"Blocked potential production GCS bucket '{bucket}'"
+
+    # 3-5. Dataset/table references: only parse in SQL text, .sql files, BigQuery MCP calls, or bq CLI arguments
+    if not _is_sql_or_bq_context(payload):
+        return True, ""
+
+    # Fail closed: if a BigQuery/SQL operation is attempted without any .cg/overlay/allowlists.yaml, deny.
+    if not allowlists:
+        return False, "Fail-closed: no .cg/overlay/allowlists.yaml found for BigQuery/SQL command. Open the repo containing .cg/ or run /cg-init."
 
     # 3. project:dataset[.table] references (bq CLI style)
     for proj, ds in PROJ_COLON_DS.findall(text):

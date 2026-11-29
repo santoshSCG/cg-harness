@@ -30,7 +30,12 @@
         "properties": {
           "gate": { "type": "string", "minLength": 1 },
           "decision": { "type": "string", "enum": ["approved", "rejected", "changes-requested", "pending"] },
-          "who": { "type": "string", "minLength": 1 },
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "not": { "enum": ["human", "user", "agent", "unknown"] },
+            "description": "Git user or GitHub login of the decider (never generic 'human')."
+          },
           "when": { "type": "string", "format": "date-time" },
           "note": { "type": "string" }
         },

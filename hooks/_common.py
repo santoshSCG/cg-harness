@@ -83,16 +83,68 @@ def read_hook_input() -> dict[str, Any]:
         return {"raw": raw}
 
 
+_CD_DIR_RE = re.compile(r"""(?:^|&&|;|\|\|)\s*cd\s+(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))""")
+
+
+def _find_cg_root(start: Path) -> Path | None:
+    """Walk up from start to the nearest ancestor directory containing .cg/."""
+    cur = start
+    if not cur.exists():
+        # Walk up to nearest existing parent (e.g. for a newly created file)
+        for parent in cur.parents:
+            if parent.exists():
+                cur = parent
+                break
+    if cur.is_file():
+        cur = cur.parent
+    for candidate in (cur, *cur.parents):
+        if (candidate / ".cg").is_dir():
+            return candidate
+    return None
+
+
+def _extract_command_cwd(cmd: str, base: Path) -> Path | None:
+    m = _CD_DIR_RE.search(cmd)
+    if not m:
+        return None
+    raw_dir = m.group(1) or m.group(2) or m.group(3)
+    if not raw_dir:
+        return None
+    p = Path(raw_dir).expanduser()
+    return p.resolve() if p.is_absolute() else (base / p).resolve()
+
+
 def get_workspace_root(payload: dict[str, Any] | None = None) -> Path:
-    """Resolve workspace root from payload (workspace_root/workspacePaths/cwd), CG_WORKSPACE, or os.getcwd()."""
+    """Resolve workspace root by walking up from target_file or command cwd to nearest .cg/, else fallback."""
+    base = Path.cwd().resolve()
     if payload:
         for key in ("workspace_root", "cwd"):
             if payload.get(key):
-                return Path(payload[key]).resolve()
-    env_ws = os.environ.get("CG_WORKSPACE")
-    if env_ws:
-        return Path(env_ws).resolve()
-    return Path.cwd().resolve()
+                base = Path(payload[key]).resolve()
+                break
+    elif os.environ.get("CG_WORKSPACE"):
+        base = Path(os.environ["CG_WORKSPACE"]).resolve()
+
+    candidates: list[Path] = []
+    if payload:
+        target = payload.get("target_file")
+        if target:
+            tp = Path(str(target)).expanduser()
+            candidates.append(tp.resolve() if tp.is_absolute() else (base / tp).resolve())
+        cmd = str(payload.get("command") or "")
+        if cmd:
+            cmd_cwd = _extract_command_cwd(cmd, base)
+            if cmd_cwd:
+                candidates.append(cmd_cwd)
+        if payload.get("cwd"):
+            candidates.append(Path(str(payload["cwd"])).resolve())
+    candidates.append(base)
+
+    for cand in candidates:
+        found = _find_cg_root(cand)
+        if found is not None:
+            return found
+    return base
 
 
 def _parse_simple_yaml(text: str) -> dict[str, Any]:

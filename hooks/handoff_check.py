@@ -36,6 +36,33 @@ def check(payload: dict) -> tuple[bool, str, str]:
     if missing:
         return False, f"handoff.json missing required fields: {missing}", "handoff-check"
 
+    # Cross-check handoff.json against run-record.json so handoff cannot lag behind recorded gates (including G2).
+    run_record_file = run_dir / "run-record.json"
+    if run_record_file.exists():
+        try:
+            rr = json.loads(run_record_file.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            rr = {}
+        rr_gates = [g for g in rr.get("gates", []) if isinstance(g, dict) and g.get("gate")]
+        ho_gates = {
+            g.get("gate"): g.get("decision")
+            for g in data.get("gates", [])
+            if isinstance(g, dict) and g.get("gate")
+        }
+        missing_gates = [g["gate"] for g in rr_gates if g["gate"] not in ho_gates]
+        if missing_gates:
+            return (
+                False,
+                f"handoff.json is behind run-record.json: missing gate(s) {missing_gates}. Update handoff.json at every stage end.",
+                "handoff-check",
+            )
+        if ho_gates.get("G2") == "approved" and str(data.get("stage", "")).startswith(("plan", "build")):
+            return (
+                False,
+                f"handoff.json stage '{data.get('stage')}' is behind approved G2 gate in run-record.json.",
+                "handoff-check",
+            )
+
     budget_file = run_dir / "budget-state.json"
     if budget_file.exists():
         try:

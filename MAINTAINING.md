@@ -10,6 +10,7 @@ This guide is for AI engineers maintaining and extending the `cg-harness` Antigr
 2. **Extend, never edit vendored skills:** Upstream Google Data Agent Kit (DAK) skills live in `vendor/dak/upstream/` and are copied into `skills/` by `scripts/sync-dak.sh`. Never hand-edit vendored skill bodies—put harness rules in companion skills (`cg-dag-rules`, `cg-transform-rules`, `agent-ready-data`) or patch files in `vendor/dak/patches/`.
 3. **Hooks are early warnings only:** Every safety control enforced by a hook in `hooks/` must have an independent guarantee (IAM, branch protection, or a deterministic checker in `checks/`).
 4. **Strict validation on every commit:** `scripts/pre-commit.sh` (`unittest` + `agy plugin validate . --strict`) must pass with zero errors.
+5. **Gate 2 separation of duties:** Gate 2 (PR review and merge) **must** be decided by a different person from the developer who ran the workflow. Record the actual git user or GitHub login in `gates[].who` (never `"human"`). Enforce this independently in GitHub branch protection (require at least 1 approving review from a non-author, dismiss stale reviews, and disable administrator bypass).
 
 ## 2. Repository Structure
 

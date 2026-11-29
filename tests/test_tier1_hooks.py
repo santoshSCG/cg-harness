@@ -136,7 +136,7 @@ class TestTier1Hooks(unittest.TestCase):
     def test_destructive_guard(self) -> None:
         code, out = run_hook("destructive_guard.py", {"command": "bq query 'DROP TABLE silver.orders'"})
         self.assertEqual(code, 2)
-        self.assertEqual(out["decision"], "ask")
+        self.assertEqual(out["decision"], "block")
 
         code, _ = run_hook("destructive_guard.py", {"command": "bq query 'SELECT COUNT(*) FROM silver.orders'"})
         self.assertEqual(code, 0)
