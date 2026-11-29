@@ -14,9 +14,10 @@ from _common import emit_allow, emit_block, get_active_run_dir, get_workspace_ro
 
 def _collect_allowed_files(plan: dict, active_unit_id: str | None) -> set[str]:
     allowed: set[str] = set()
+    unit_ids = {u.strip() for u in str(active_unit_id).split(",") if u.strip()} if active_unit_id else set()
     for section in plan.get("sections", []):
         for unit in section.get("units", []):
-            if active_unit_id and unit.get("id") != active_unit_id:
+            if unit_ids and unit.get("id") not in unit_ids:
                 continue
             for f in unit.get("allowed_files", []):
                 allowed.add(Path(f).as_posix().lstrip("./"))

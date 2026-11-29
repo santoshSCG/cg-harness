@@ -18,7 +18,7 @@ gcp:
     scratch: "pg_scratch"
     run_record: "pg_run_records"
   gcs:
-    raw_bucket: "<raw-bucket>"
+    raw_bucket: "agentic-ai-cg-harness"
     raw_prefix: "calder/"
   limits:
     max_query_bytes: 10737418240

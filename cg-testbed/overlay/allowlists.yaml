@@ -8,7 +8,7 @@ bigquery_datasets:
   - "pg_*"
 
 gcs_buckets:
-  - "<raw-bucket>"
+  - "agentic-ai-cg-harness"
 
 composer_environments: []
 
