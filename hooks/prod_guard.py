@@ -12,10 +12,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import emit_allow, emit_block, get_workspace_root, load_allowlists, read_hook_input
 
-PROJECT_PATTERNS = [
-    re.compile(r"--project(?:_id)?[=\s]+([a-z0-9-]+)", re.IGNORECASE),
-    re.compile(r"projects/([a-z0-9-]+)", re.IGNORECASE),
-]
+PROJECT_FLAG_PATTERN = re.compile(r"--project(?:_id)?[=\s]+([a-z0-9-]+)", re.IGNORECASE)
+# Match GCP resource names (`projects/<id>/...` at token start) or googleapis URLs, never filesystem paths like `/Users/x/capgem_projects/AI-SPOC`.
+PROJECT_RESOURCE_PATTERN = re.compile(
+    r"(?:googleapis\.com/[^\s\"']*?/|(?<![A-Za-z0-9_/-]))projects/([a-z0-9-]+)(?=/|$|[\s\"'])",
+    re.IGNORECASE,
+)
+STRIP_FS_DIR_PATTERN = re.compile(
+    r"""(?:(?:^|&&|;|\|\|)\s*cd|\s-C)\s+(?:"[^"]+"|'[^']+'|[^\s;&|]+)"""
+)
 BUCKET_PATTERN = re.compile(r"gs://([a-z0-9._-]+)", re.IGNORECASE)
 
 # Qualified table/dataset references:
@@ -76,9 +81,11 @@ def check(payload: dict) -> tuple[bool, str]:
     if not text.strip():
         return True, ""
 
-    # 1. Explicit project flags and resource paths (--project, --project_id, projects/<id>)
-    for pat in PROJECT_PATTERNS:
-        for proj in pat.findall(text):
+    # 1. Explicit project flags and GCP resource paths (--project, --project_id, projects/<id> resource/googleapis URL)
+    # Strip cd/-C filesystem directory arguments so local paths never match projects/<id>.
+    project_scan_text = STRIP_FS_DIR_PATTERN.sub(" ", text)
+    for pat in (PROJECT_FLAG_PATTERN, PROJECT_RESOURCE_PATTERN):
+        for proj in pat.findall(project_scan_text):
             if allowed_projects and not _matches_any(proj, allowed_projects):
                 return False, f"GCP project '{proj}' is not in .cg/overlay/allowlists.yaml"
             if not allowed_projects and ("prod" in proj.lower() or "prd" in proj.lower()):
